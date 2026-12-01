@@ -15,6 +15,7 @@ import com.nyp.scaffoldingapp.ui.pages.*
 import com.nyp.scaffoldingapp.ui.theme.ScaffoldingTheme
 import com.nyp.scaffoldingapp.ui.reports.SleepReportScreen
 import com.nyp.scaffoldingapp.ui.journal.DreamJournalScreen
+import com.nyp.scaffoldingapp.ui.tracker.SleepTrackerScreen
 import com.nyp.scaffoldingapp.ui.settings.SettingsScreen
 
 
@@ -85,7 +86,7 @@ class MainActivity : ComponentActivity() {
                 when (selectedTab) {
                     Tab.PAGE1 -> SleepReportScreen()
                     Tab.PAGE2 -> DreamJournalScreen()
-                    Tab.PAGE3 -> Page3()
+                    Tab.PAGE3 -> SleepTrackerScreen()
                     Tab.PAGE4 -> SettingsScreen(
                         isDarkMode = isDarkMode,
                         onThemeChange = onThemeChange
