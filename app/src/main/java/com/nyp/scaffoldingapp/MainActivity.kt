@@ -13,6 +13,7 @@ import androidx.compose.ui.res.painterResource
 import com.nyp.scaffoldingapp.ui.pages.*
 import com.nyp.scaffoldingapp.ui.theme.ScaffoldingTheme
 import com.nyp.scaffoldingapp.ui.reports.SleepReportScreen
+import com.nyp.scaffoldingapp.ui.journal.DreamJournalScreen
 
 
  
@@ -71,7 +72,7 @@ fun AppScaffold() {
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (selectedTab) {
                 Tab.PAGE1 -> SleepReportScreen()
-                Tab.PAGE2 -> Page2()
+                Tab.PAGE2 -> DreamJournalScreen()
                 Tab.PAGE3 -> Page3()
                 Tab.PAGE4 -> Page4()
             }
