@@ -1,6 +1,6 @@
-package com.nyp.scaffoldingapp.userData
+package com.nyp.scaffoldingapp.sleepData
 
-data class User(
+data class sleepRecord(
     var id: Int,
     var name: String,
     var email: String,

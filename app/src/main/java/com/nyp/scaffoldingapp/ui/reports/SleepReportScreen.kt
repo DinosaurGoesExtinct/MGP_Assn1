@@ -1,4 +1,4 @@
-package com.nyp.scaffoldingapp.ui.user
+package com.nyp.scaffoldingapp.ui.reports
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -14,7 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.nyp.scaffoldingapp.userData.User
+import com.nyp.scaffoldingapp.sleepData.sleepRecord
 
 @Composable
 fun UserScreen(
@@ -40,7 +40,7 @@ private fun Skeleton() {
 }
 
 @Composable
-private fun UserContent(user: User) {
+private fun UserContent(user: sleepRecord) {
     Text("Name: " + user.name, style = MaterialTheme.typography.bodyMedium)
     Text("Email: " + user.email, style = MaterialTheme.typography.bodyMedium)
     Text("City: " + user.city, style = MaterialTheme.typography.bodyMedium)

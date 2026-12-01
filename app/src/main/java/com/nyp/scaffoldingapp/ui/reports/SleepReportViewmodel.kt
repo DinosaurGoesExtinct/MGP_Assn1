@@ -1,8 +1,8 @@
-package com.nyp.scaffoldingapp.ui.user
+package com.nyp.scaffoldingapp.ui.reports
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nyp.scaffoldingapp.userData.UserApi
+import com.nyp.scaffoldingapp.sleepData.UserApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch

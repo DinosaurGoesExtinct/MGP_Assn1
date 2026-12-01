@@ -1,7 +1,5 @@
 package com.nyp.scaffoldingapp
 
-//jiuebfiuhf
-
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -16,7 +14,7 @@ import com.nyp.scaffoldingapp.ui.pages.*
 import com.nyp.scaffoldingapp.ui.theme.ScaffoldingTheme
 import practice.wk03.MockScreen
 import com.nyp.scaffoldingapp.ui.user.UserScreen
-
+ 
 /**
  * The four bottom tabs. An enum keeps the list in one place — add a tab here
  * and the navigation bar updates itself.
