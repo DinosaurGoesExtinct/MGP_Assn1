@@ -3,6 +3,7 @@ package com.nyp.scaffoldingapp
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.*
 import androidx.compose.foundation.layout.*
 import androidx.annotation.DrawableRes
 import androidx.compose.material3.*
@@ -14,6 +15,7 @@ import com.nyp.scaffoldingapp.ui.pages.*
 import com.nyp.scaffoldingapp.ui.theme.ScaffoldingTheme
 import com.nyp.scaffoldingapp.ui.reports.SleepReportScreen
 import com.nyp.scaffoldingapp.ui.journal.DreamJournalScreen
+import com.nyp.scaffoldingapp.ui.settings.SettingsScreen
 
 
  
@@ -31,50 +33,64 @@ enum class Tab(val label: String, @DrawableRes val icon: Int) {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         setContent {
-            ScaffoldingTheme {
-                AppScaffold()
+            var isDarkMode by rememberSaveable {
+                mutableStateOf(false)
+            }
+
+            ScaffoldingTheme(darkTheme = isDarkMode) {
+                AppScaffold(
+                    isDarkMode = isDarkMode,
+                    onThemeChange = { isDarkMode = it }
+                )
             }
         }
     }
-}
 
-@Composable
-fun AppScaffold() {
-    // rememberSaveable, not remember: the selected tab must survive a rotation.
-    var selectedTab by rememberSaveable { mutableStateOf(Tab.PAGE1) }
+    @Composable
+    fun AppScaffold(
+        isDarkMode: Boolean,
+        onThemeChange: (Boolean) -> Unit
+    ) {
+        // rememberSaveable, not remember: the selected tab must survive a rotation.
+        var selectedTab by rememberSaveable { mutableStateOf(Tab.PAGE1) }
 
-    Scaffold(
-        bottomBar = {
-            NavigationBar {
-                Tab.entries.forEach { tab ->
-                    NavigationBarItem(
-                        selected = selectedTab == tab,
-                        onClick = { selectedTab = tab },
-                        icon = {
-                            // Icon() tints the image with the theme colour,
-                            // which is what gives you selected / unselected
-                            // states for free. Use Image() instead if you
-                            // want the picture's own colours.
-                            Icon(
-                                painter = painterResource(tab.icon),
-                                contentDescription = tab.label
-                            )
-                        },
-                        label = { Text(tab.label) }
-                    )
+        Scaffold(
+            bottomBar = {
+                NavigationBar {
+                    Tab.entries.forEach { tab ->
+                        NavigationBarItem(
+                            selected = selectedTab == tab,
+                            onClick = { selectedTab = tab },
+                            icon = {
+                                // Icon() tints the image with the theme colour,
+                                // which is what gives you selected / unselected
+                                // states for free. Use Image() instead if you
+                                // want the picture's own colours.
+                                Icon(
+                                    painter = painterResource(tab.icon),
+                                    contentDescription = tab.label
+                                )
+                            },
+                            label = { Text(tab.label) }
+                        )
+                    }
                 }
             }
-        }
-    ) { padding ->
-        // Use the padding Scaffold gives you, or your content hides behind
-        // the navigation bar.
-        Box(Modifier.padding(padding).fillMaxSize()) {
-            when (selectedTab) {
-                Tab.PAGE1 -> SleepReportScreen()
-                Tab.PAGE2 -> DreamJournalScreen()
-                Tab.PAGE3 -> Page3()
-                Tab.PAGE4 -> Page4()
+        ) { padding ->
+            // Use the padding Scaffold gives you, or your content hides behind
+            // the navigation bar.
+            Box(Modifier.padding(padding).fillMaxSize()) {
+                when (selectedTab) {
+                    Tab.PAGE1 -> SleepReportScreen()
+                    Tab.PAGE2 -> DreamJournalScreen()
+                    Tab.PAGE3 -> Page3()
+                    Tab.PAGE4 -> SettingsScreen(
+                        isDarkMode = isDarkMode,
+                        onThemeChange = onThemeChange
+                    )
+                }
             }
         }
     }
