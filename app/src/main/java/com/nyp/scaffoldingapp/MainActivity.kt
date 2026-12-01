@@ -12,8 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import com.nyp.scaffoldingapp.ui.pages.*
 import com.nyp.scaffoldingapp.ui.theme.ScaffoldingTheme
-import practice.wk03.MockScreen
-import com.nyp.scaffoldingapp.ui.user.UserScreen
+import com.nyp.scaffoldingapp.ui.reports.SleepReportScreen
+
+
  
 /**
  * The four bottom tabs. An enum keeps the list in one place — add a tab here
@@ -69,10 +70,10 @@ fun AppScaffold() {
         // the navigation bar.
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (selectedTab) {
-                Tab.PAGE1 -> Page1()
+                Tab.PAGE1 -> SleepReportScreen()
                 Tab.PAGE2 -> Page2()
-                Tab.PAGE3 -> UserScreen()
-                Tab.PAGE4 -> MockScreen()
+                Tab.PAGE3 -> Page3()
+                Tab.PAGE4 -> Page4()
             }
         }
     }
