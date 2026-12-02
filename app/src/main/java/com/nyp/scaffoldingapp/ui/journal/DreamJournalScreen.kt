@@ -1,5 +1,6 @@
 package com.nyp.scaffoldingapp.ui.journal
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -7,8 +8,19 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.text.style.*
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.nyp.scaffoldingapp.ui.theme.ScaffoldingTheme
 
 @Composable
 fun DreamJournalScreen(
@@ -20,78 +32,206 @@ fun DreamJournalScreen(
     var isWriting by rememberSaveable { mutableStateOf(false) }
     var newNote by rememberSaveable { mutableStateOf("") }
 
-    Column (
-        modifier = modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        if (isWriting) {
-            OutlinedTextField(
-                value = newNote,
-                onValueChange = { newNote = it },
-                label = { Text("Write") },
-                modifier = Modifier.fillMaxWidth(),
-                minLines = 4
-            )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    onClick = {
-                        if (newNote.isNotBlank()) {
-                            viewModel.addNote(newNote)
+
+    Column (
+        modifier = modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFF191927),
+                        Color(0xFF090910)
+                )
+            )
+        ).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+
+        Text(
+            "Dream Journal",
+            style = MaterialTheme.typography.headlineMedium,
+            color = Color(0xFF65D6A0),
+            modifier = Modifier.fillMaxWidth()
+        )
+        Text(
+            "Write about your day",
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color(0xFFA5A5BC),
+            modifier = Modifier.fillMaxWidth().offset(y = (-15).dp)
+        )
+
+        HorizontalDivider(color = Color(0xFFA5A5BC), thickness = 3.dp)
+
+        AnimatedVisibility (
+            visible = isWriting,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
+        ) {
+            Column (
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ){
+                OutlinedTextField(
+                    value = newNote,
+                    onValueChange = { newNote = it },
+                    label = { Text("Write") },
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 4,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color(0xFFC5C5D8),
+                        unfocusedTextColor = Color(0xFFC5C5D8),
+                        focusedBorderColor = Color(0xFF6599FF),
+                        unfocusedBorderColor = Color(0xFF45455A),
+                        focusedLabelColor = Color(0xFF6599FF),
+                        unfocusedLabelColor = Color(0xFF9292A8),
+                        cursorColor = Color(0xFF6599FF)
+                    )
+                )
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = {
+                            if (newNote.isNotBlank()) {
+                                viewModel.addNote(newNote)
+                                newNote = ""
+                                isWriting = false
+                            }
+                        },
+                        shape = RoundedCornerShape(4.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF6599FF)
+                        ),
+                        modifier = Modifier.weight(1f),
+                        enabled = newNote.isNotBlank()
+                    ) {
+                        Text("Save", color = Color(0xFF090910))
+                    }
+
+                    OutlinedButton(
+                        onClick = {
                             newNote = ""
                             isWriting = false
-                        }
-                    },
-                    enabled = newNote.isNotBlank()
-                ) {
-                    Text("Save")
-                }
-
-                OutlinedButton(
-                    onClick = {
-                        newNote = ""
-                        isWriting = false
+                        },
+                        shape = RoundedCornerShape(4.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Cancel")
                     }
-                ) {
-                    Text("Cancel")
                 }
             }
-        } else {
+        }
+        AnimatedVisibility(
+            visible = !isWriting,
+            enter = fadeIn(),
+            exit = fadeOut()
+        ) {
             Button(
-                onClick = { isWriting = true }
+                onClick = { isWriting = true },
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF6599FF)
+                ),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Text("New Journal Note")
+                Text("+ New Journal Note", color = Color(0xFF090910))
             }
         }
 
-        HorizontalDivider()
-
         if (notes.isEmpty()) {
-            Text("Nothing Written.")
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    "Empty...",
+                    color = Color(0xFFA5A5BC),
+                    textAlign = TextAlign.Center
+                )
+            }
         } else {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                itemsIndexed(notes) { index: Int, note: JournalNote -> Card(
+                itemsIndexed(notes.reversed(), key = { _, note -> note.id }) { index: Int, note: JournalNote ->
+
+                    var isExpanded by remember {
+                        mutableStateOf(false)
+                    }
+
+                    Card(
                         modifier = Modifier.fillMaxWidth()
+                            .animateItem(
+                            fadeInSpec = tween(300),
+                            fadeOutSpec = tween(300)
+                        ).clickable {
+                            isExpanded = !isExpanded
+                        },
+                        colors = CardDefaults.cardColors(
+                            containerColor = Color(0xFF11111D)
+                        ),
+                        border = BorderStroke(
+                            1.dp,
+                            Color(0xFF45455A)
+                        )
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(note.noteDate)
-
-                            Text(note.noteText)
-
-                            TextButton(
-                                onClick = { viewModel.deleteNote(index) }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("Delete")
+                                Text(note.noteDate,
+                                    color = Color(0xFFC5C5D8),
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+
+                                Text(note.noteTime,
+                                    color = Color(0xFF85859C),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+
+                            HorizontalDivider(color = Color(0xFFA5A5BC))
+
+                            AnimatedVisibility(
+                                visible = isExpanded,
+                                enter = expandVertically() + fadeIn(),
+                                exit = shrinkVertically() + fadeOut()
+                            ) {
+                                Column(
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(note.noteText, color = Color(0xFFC5C5D8),)
+
+                                    HorizontalDivider(color = Color(0xFF201E28))
+
+                                    Button(
+                                        onClick = { viewModel.deleteNote(note.id) },
+                                        shape = RoundedCornerShape(10.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = Color(0x1FDC4646)
+                                        ),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text("Delete Note", color = Color(0xFFE57373))
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun SleepTrackerScreenPreview() {
+    ScaffoldingTheme {
+        DreamJournalScreen()
     }
 }

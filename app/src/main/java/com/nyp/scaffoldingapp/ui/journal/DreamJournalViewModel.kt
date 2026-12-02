@@ -15,21 +15,23 @@ class DreamJournalViewModel : ViewModel() {
 
     fun addNote(note: String) {
         if (note.isNotBlank()) {
-            val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+            val dateFormatter = SimpleDateFormat("MMMM d, yyyy", Locale.getDefault())
+            val timeFormatter = SimpleDateFormat("h:mm a", Locale.getDefault())
 
             val noteData = JournalNote(
                 noteText = note,
-                noteDate = formatter.format(Date())
+                noteDate = dateFormatter.format(Date()),
+                noteTime = timeFormatter.format(Date())
             )
 
             _notes.value += noteData
         }
     }
 
-    fun deleteNote(index: Int) {
-        val updatedNotes = _notes.value.toMutableList()
-
-        updatedNotes.removeAt(index)
+    fun deleteNote(noteId: Int) {
+        val updatedNotes = _notes.value.filter { note ->
+            note.id != noteId
+        }
 
         _notes.value = updatedNotes
     }
