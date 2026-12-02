@@ -5,12 +5,19 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 
 @Composable
 fun SettingsScreen(
     isDarkMode : Boolean,
-    onThemeChange: (Boolean) -> Unit
+    onThemeChange: (Boolean) -> Unit,
+    changeLanguage: String,
+    onLanguageChange: (String) -> Unit,
 ) {
+    var showLanguages by remember { mutableStateOf(false) }
+    val languages = listOf("English", "中文", "Íslenska", "Norsk")
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -33,5 +40,25 @@ fun SettingsScreen(
                 onCheckedChange = onThemeChange
             )
         }
+        Row(modifier = Modifier.fillMaxWidth().clickable{showLanguages = !showLanguages},
+            horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Change Language")
+            Text(changeLanguage)
+        }
+        if (showLanguages) {
+            languages.forEach { language ->
+                Text(
+                    language,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            onLanguageChange(language)
+                            showLanguages = false
+                        }
+                        .padding(start = 16.dp)
+                )
+            }
+        }
     }
 }
+

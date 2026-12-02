@@ -17,7 +17,7 @@ import com.nyp.scaffoldingapp.ui.tracker.SleepTrackerScreen
 import com.nyp.scaffoldingapp.ui.settings.SettingsScreen
 
 
- 
+
 /**
  * The four bottom tabs. An enum keeps the list in one place — add a tab here
  * and the navigation bar updates itself.
@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
     ) {
         // rememberSaveable, not remember: the selected tab must survive a rotation.
         var selectedTab by rememberSaveable { mutableStateOf(Tab.PAGE1) }
-
+        var language by rememberSaveable { mutableStateOf("English") }
         Scaffold(
             bottomBar = {
                 NavigationBar {
@@ -87,7 +87,9 @@ class MainActivity : ComponentActivity() {
                     Tab.PAGE3 -> SleepTrackerScreen()
                     Tab.PAGE4 -> SettingsScreen(
                         isDarkMode = isDarkMode,
-                        onThemeChange = onThemeChange
+                        onThemeChange = onThemeChange,
+                        changeLanguage = language,
+                        onLanguageChange = { language = it },
                     )
                 }
             }
