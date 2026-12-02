@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             var isDarkMode by rememberSaveable {
-                mutableStateOf(false)
+                mutableStateOf(true)
             }
 
             ScaffoldingTheme(darkTheme = isDarkMode) {
