@@ -72,16 +72,16 @@ fun DreamJournalScreen(
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                itemsIndexed(notes) { index: Int, note: String -> Card(
+                itemsIndexed(notes) { index: Int, note: JournalNote -> Card(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("Note ${index + 1}")
+                            Text(note.noteDate)
 
-                            Text(note)
+                            Text(note.noteText)
 
                             TextButton(
                                 onClick = { viewModel.deleteNote(index) }
