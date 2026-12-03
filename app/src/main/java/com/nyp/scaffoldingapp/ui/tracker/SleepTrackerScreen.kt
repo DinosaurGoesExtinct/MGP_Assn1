@@ -102,6 +102,15 @@ fun SleepTrackerScreen(
                 Text("Stop")
             }
 
+            Button(onClick = { viewModel.saveSleepDuration() },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF6599FF),
+                    contentColor = Color(0xFF090910)
+                )
+            ) {
+                Text("Save")
+            }
+
             OutlinedButton(onClick = {
                 viewModel.reset()
                 elapsedSeconds = 0L

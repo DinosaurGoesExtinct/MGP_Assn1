@@ -10,12 +10,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nyp.scaffoldingapp.ui.theme.ScaffoldingTheme
 import com.nyp.scaffoldingapp.ui.reports.SleepReportScreen
 import com.nyp.scaffoldingapp.ui.journal.DreamJournalScreen
 import com.nyp.scaffoldingapp.ui.tracker.SleepTrackerScreen
 import com.nyp.scaffoldingapp.ui.settings.SettingsScreen
-
+import com.nyp.scaffoldingapp.ui.tracker.SleepTrackerViewModel
 
 
 /**
@@ -55,6 +56,8 @@ class MainActivity : ComponentActivity() {
         // rememberSaveable, not remember: the selected tab must survive a rotation.
         var selectedTab by rememberSaveable { mutableStateOf(Tab.PAGE1) }
         var language by rememberSaveable { mutableStateOf("English") }
+        val sleepTrackerViewModel: SleepTrackerViewModel = viewModel()
+
         Scaffold(
             bottomBar = {
                 NavigationBar {
@@ -82,7 +85,7 @@ class MainActivity : ComponentActivity() {
             // the navigation bar.
             Box(Modifier.padding(padding).fillMaxSize()) {
                 when (selectedTab) {
-                    Tab.PAGE1 -> SleepReportScreen()
+                    Tab.PAGE1 -> SleepReportScreen(dailySleepRecord = sleepTrackerViewModel.dailySleepRecord)
                     Tab.PAGE2 -> DreamJournalScreen()
                     Tab.PAGE3 -> SleepTrackerScreen()
                     Tab.PAGE4 -> SettingsScreen(

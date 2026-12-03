@@ -5,5 +5,12 @@ data class SleepRecord(
     var sleepTime: String,
     var wakeTime: String,
     var duration: Double,
-    var quality: Int
+    var quality: Int,
+    var sleepStages: SleepStages
+)
+
+data class SleepStages(
+    var rem: Double,
+    var light: Double,
+    var deep: Double
 )

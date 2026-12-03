@@ -42,7 +42,12 @@ object SleepAPI {
                     sleepTime = json.getString("sleepTime"),
                     wakeTime = json.getString("wakeTime"),
                     duration = json.getDouble("duration"),
-                    quality = json.getInt("quality")
+                    quality = json.getInt("quality"),
+                    sleepStages = SleepStages(
+                        rem = json.getJSONObject("sleepStages").getDouble("REM"),
+                        light = json.getJSONObject("sleepStages").getDouble("Light"),
+                        deep = json.getJSONObject("sleepStages").getDouble("Deep")
+                    )
                 )
             )
         }
