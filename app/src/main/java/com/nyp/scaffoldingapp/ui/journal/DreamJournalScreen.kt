@@ -137,37 +137,38 @@ fun DreamJournalScreen(
             }
         }
 
-        if (notes.isEmpty()) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    "Empty...",
-                    color = Color(0xFFA5A5BC),
-                    textAlign = TextAlign.Center
-                )
-            }
-        } else {
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                itemsIndexed(
-                    notes.reversed(),
-                    key = { _, note -> note.id })
-                    { _, note ->
-                        JournalNoteCard(
-                            note = note,
-                            onDelete = {
-                                viewModel.deleteNote(note.id)
-                            },
-                            viewModel = viewModel,
-                            modifier =  Modifier.animateItem(
-                                fadeInSpec = tween(300),
-                                fadeOutSpec = tween(300)
-                            )
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (notes.isEmpty()) {
+                item {
+                    Box(
+                        modifier = Modifier.fillParentMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            "Empty...",
+                            color = Color(0xFFA5A5BC),
+                            textAlign = TextAlign.Center
                         )
                     }
+                }
+            } else {
+                itemsIndexed(
+                    notes.reversed(),
+                    key = { _, note -> note.id }
+                ) { _, note ->
+                    JournalNoteCard(
+                        note = note,
+                        onDelete = { viewModel.deleteNote(note.id) },
+                        viewModel = viewModel,
+                        modifier = Modifier.animateItem(
+                            fadeInSpec = tween(300),
+                            fadeOutSpec = tween(300)
+                        )
+                    )
+                }
             }
         }
     }
