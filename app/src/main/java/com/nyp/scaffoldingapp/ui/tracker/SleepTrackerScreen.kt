@@ -8,6 +8,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
+import androidx.compose.ui.graphics.Color
+
+
+//8 hours max in seconds. A full circle = 8 hours of sleeo
+private const val SLEEP_GOAL_SECONDS = 8 * 60 * 60
+
 
 @Composable
 fun SleepTrackerScreen(
@@ -25,6 +31,9 @@ fun SleepTrackerScreen(
     val hours = elapsedSeconds / 3600
     val minutes = (elapsedSeconds % 3600) / 60
     val seconds = elapsedSeconds % 60
+    //how full the circle is
+    val progress = (elapsedSeconds.toFloat() / SLEEP_GOAL_SECONDS).coerceAtMost(1f)
+
 
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),
@@ -38,12 +47,23 @@ fun SleepTrackerScreen(
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        Text(
-            "${hours.toString().padStart(2, '0')}:" +
-            "${minutes.toString().padStart(2, '0')}:" +
-                seconds.toString().padStart(2, '0'),
-            style = MaterialTheme.typography.displayLarge
-        )
+        //timer now sits in circle
+        Box(contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(
+                progress = { progress },
+                modifier = Modifier.size(280.dp),
+                color = Color(0xFF1E88E5),          //the blue that fills in
+                trackColor = Color(0xFFE3F2FD),     //the pale ring underneath
+                strokeWidth = 14.dp
+            )
+            //now sits inside the circle
+            Text(
+                "${hours.toString().padStart(2, '0')}:" +
+                        "${minutes.toString().padStart(2, '0')}:" +
+                        seconds.toString().padStart(2, '0'),
+                style = MaterialTheme.typography.displayLarge
+            )
+        }
 
         Spacer(modifier = Modifier.height(32.dp))
 
