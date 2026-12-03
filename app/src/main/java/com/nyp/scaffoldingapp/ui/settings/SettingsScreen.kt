@@ -25,7 +25,7 @@ fun SettingsScreen(
 
 ) {
     var showLanguages by remember { mutableStateOf(false) }
-    val languages = listOf("English", "中文", "Íslenska", "Norsk")
+    val languages = listOf("English", "中文", "Íslenska", "Norsk", "Gaeilge")
 
     // Which info pop-up is open, "" means none
     var infoTitle by rememberSaveable { mutableStateOf("") }
