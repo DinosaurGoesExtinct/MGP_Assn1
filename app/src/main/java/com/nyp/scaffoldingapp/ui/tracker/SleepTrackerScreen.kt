@@ -85,5 +85,12 @@ fun SleepTrackerScreen(
                 Text("Reset")
             }
         }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        //Speed button
+        OutlinedButton(onClick = { viewModel.toggleSpeed() }) {
+            Text(if (viewModel.speed == 1) "Speed up (600x)" else "Normal speed")
+        }
     }
 }
