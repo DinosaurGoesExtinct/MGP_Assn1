@@ -1,6 +1,8 @@
 package com.nyp.scaffoldingapp.ui.settings
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -36,35 +38,49 @@ fun SettingsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFF191927),
+                        Color(0xFF090910)
+                    )
+                )
+            )
             .verticalScroll(rememberScrollState()) //scroll cos of longer page
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
             "Settings",
-            style = MaterialTheme.typography.headlineMedium
+            style = MaterialTheme.typography.headlineLarge,
+            color = Color(0xFF65D6A0)
         )
 
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("Dark Mode")
+            Text("Dark Mode", color = Color(0xFFC5C5D8))
 
             Switch(
                 checked = isDarkMode,
-                onCheckedChange = onThemeChange
+                onCheckedChange = onThemeChange,
+                colors = SwitchDefaults.colors(
+                    checkedTrackColor = Color(0xFF65D6A0),
+                    checkedThumbColor = Color(0xFF090910)
+                )
             )
         }
         Row(modifier = Modifier.fillMaxWidth().clickable{showLanguages = !showLanguages},
             horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Change Language")
-            Text(changeLanguage)
+            Text("Change Language", color = Color(0xFFC5C5D8))
+            Text(changeLanguage, color = Color(0xFFA5A5BC))
         }
         if (showLanguages) {
             languages.forEach { language ->
                 Text(
                     language,
+                    color = Color(0xFFC5C5D8),
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
@@ -75,7 +91,7 @@ fun SettingsScreen(
                 )
             }
         }
-        HorizontalDivider()
+        HorizontalDivider(color = Color(0xFF201E28))
 
         //About, privacy and terms
         OutlinedButton(
@@ -84,6 +100,7 @@ fun SettingsScreen(
                 infoText = "Sleep Aid helps you track your sleep, record your dreams " +
                         "and see weekly sleep reports."
             },
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC5C5D8)),
             modifier = Modifier.fillMaxWidth()
         ) { Text("About") }
 
@@ -93,6 +110,7 @@ fun SettingsScreen(
                 infoText = "Your sleep data and dream journal stay on your device. " +
                         "We do not sell or share your personal information."
             },
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC5C5D8)),
             modifier = Modifier.fillMaxWidth()
         ) { Text("Privacy Policy") }
 
@@ -102,13 +120,14 @@ fun SettingsScreen(
                 infoText = "Sleep Aid is for general wellness only and is not a medical " +
                         "device. Speak to a doctor about any sleep problems."
             },
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC5C5D8)),
             modifier = Modifier.fillMaxWidth()
         ) { Text("Terms of Service") }
 
-        HorizontalDivider()
+        HorizontalDivider(color = Color(0xFF201E28))
 
         //App rating
-        Text("Rate our app", style = MaterialTheme.typography.titleMedium)
+        Text("Rate our app", style = MaterialTheme.typography.titleMedium, color = Color(0xFFC5C5D8))
 
         Row {
             for (star in 1..5) {
@@ -133,7 +152,7 @@ fun SettingsScreen(
         ) { Text("Submit") }
 
         if (thanked) {
-            Text("Thank you for rating!", color = MaterialTheme.colorScheme.primary)
+            Text("Thank you for rating!", color = Color(0xFF6599FF))
         }
     }
 
@@ -144,8 +163,12 @@ fun SettingsScreen(
             title = { Text(infoTitle) },
             text = { Text(infoText) },
             confirmButton = {
-                TextButton(onClick = { infoTitle = "" }) { Text("Close") }
-            }
+                TextButton(onClick = { infoTitle = "" }, colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFF65D6A0)))
+                { Text("Close") }
+            },
+            containerColor = Color(0xFF201E28),
+            titleContentColor = Color(0xFF65D6A0),
+            textContentColor = Color(0xFFC5C5D8)
         )
     }
 }
