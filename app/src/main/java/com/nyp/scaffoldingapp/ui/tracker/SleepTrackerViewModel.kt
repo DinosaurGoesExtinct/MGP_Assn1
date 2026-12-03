@@ -6,6 +6,7 @@ import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 class SleepTrackerViewModel : ViewModel() {
@@ -14,6 +15,10 @@ class SleepTrackerViewModel : ViewModel() {
     private var accumulatedTime: Duration = Duration.ZERO
 
     var speed by mutableIntStateOf(1) //compose state so buttom label updates the moment it changes
+        private set
+
+    //analysis card. if true = show results card
+    var showAnalysis by mutableStateOf(false)
         private set
 
     val isRunning: Boolean
@@ -32,12 +37,14 @@ class SleepTrackerViewModel : ViewModel() {
         startMark?.let {
             accumulatedTime += it.elapsedNow() * speed //save at the current speed
             startMark = null
+            showAnalysis = true //show results when u stop
         }
     }
 
     fun reset() {
         startMark = null
         accumulatedTime = Duration.ZERO
+        showAnalysis = false //hide results when reset
     }
 
     //switch between normal speed and 600x speed

@@ -92,5 +92,22 @@ fun SleepTrackerScreen(
         OutlinedButton(onClick = { viewModel.toggleSpeed() }) {
             Text(if (viewModel.speed == 1) "Speed up (600x)" else "Normal speed")
         }
+
+        //show results after stopping timer
+        if (viewModel.showAnalysis) {
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text("Sleep Analysis", style = MaterialTheme.typography.titleLarge)
+                    Text("Snored for: 45 min")
+                    Text("Tossed and turned: 20 min")
+                    Text("Woke up at: 7:30 AM")
+                    Text("Time until REM: 90 min")
+                    Text("Dreamt about: Björk")
+
+                }
+            }
+        }
     }
 }
