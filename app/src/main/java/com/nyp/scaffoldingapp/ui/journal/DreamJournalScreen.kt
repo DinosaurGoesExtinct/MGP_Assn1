@@ -50,7 +50,7 @@ fun DreamJournalScreen(
 
         Text(
             "Dream Journal",
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.headlineLarge,
             color = Color(0xFF65D6A0),
             modifier = Modifier.fillMaxWidth()
         )
@@ -152,75 +152,94 @@ fun DreamJournalScreen(
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                itemsIndexed(notes.reversed(), key = { _, note -> note.id }) { index: Int, note: JournalNote ->
-
-                    var isExpanded by remember {
-                        mutableStateOf(false)
-                    }
-
-                    Card(
-                        modifier = Modifier.fillMaxWidth()
-                            .animateItem(
-                            fadeInSpec = tween(300),
-                            fadeOutSpec = tween(300)
-                        ).clickable {
-                            isExpanded = !isExpanded
-                        },
-                        colors = CardDefaults.cardColors(
-                            containerColor = Color(0xFF11111D)
-                        ),
-                        border = BorderStroke(
-                            1.dp,
-                            Color(0xFF45455A)
+                itemsIndexed(
+                    notes.reversed(),
+                    key = { _, note -> note.id })
+                    { _, note ->
+                        JournalNoteCard(
+                            note = note,
+                            onDelete = {
+                                viewModel.deleteNote(note.id)
+                            },
+                            viewModel = viewModel,
+                            modifier =  Modifier.animateItem(
+                                fadeInSpec = tween(300),
+                                fadeOutSpec = tween(300)
+                            )
                         )
+                    }
+            }
+        }
+    }
+}
+
+@Composable
+fun JournalNoteCard(
+    note: JournalNote,
+    onDelete: () -> Unit,
+    viewModel: DreamJournalViewModel,
+    modifier: Modifier = Modifier
+) {
+    var isExpanded by rememberSaveable(note.id) {
+        mutableStateOf(false)
+    }
+
+    Card(
+        modifier = modifier.fillMaxWidth()
+            .clickable {
+                isExpanded = !isExpanded
+            },
+        colors = CardDefaults.cardColors(
+            containerColor = Color(0xFF11111D)
+        ),
+        border = BorderStroke(
+            1.dp,
+            Color(0xFF45455A)
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(note.noteDate,
+                    color = Color(0xFFC5C5D8),
+                    style = MaterialTheme.typography.titleMedium
+                )
+
+                Text(note.noteTime,
+                    color = Color(0xFF85859C),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+
+            HorizontalDivider(color = Color(0xFFA5A5BC))
+
+            AnimatedVisibility(
+                visible = isExpanded,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(note.noteText, color = Color(0xFFC5C5D8),)
+
+                    HorizontalDivider(color = Color(0xFF201E28))
+
+                    Button(
+                        onClick = { viewModel.deleteNote(note.id) },
+                        shape = RoundedCornerShape(10.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0x1FDC4646)
+                        ),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(note.noteDate,
-                                    color = Color(0xFFC5C5D8),
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-
-                                Text(note.noteTime,
-                                    color = Color(0xFF85859C),
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
-
-                            HorizontalDivider(color = Color(0xFFA5A5BC))
-
-                            AnimatedVisibility(
-                                visible = isExpanded,
-                                enter = expandVertically() + fadeIn(),
-                                exit = shrinkVertically() + fadeOut()
-                            ) {
-                                Column(
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Text(note.noteText, color = Color(0xFFC5C5D8),)
-
-                                    HorizontalDivider(color = Color(0xFF201E28))
-
-                                    Button(
-                                        onClick = { viewModel.deleteNote(note.id) },
-                                        shape = RoundedCornerShape(10.dp),
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = Color(0x1FDC4646)
-                                        ),
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        Text("Delete Note", color = Color(0xFFE57373))
-                                    }
-                                }
-                            }
-                        }
+                        Text("Delete Note", color = Color(0xFFE57373))
                     }
                 }
             }
