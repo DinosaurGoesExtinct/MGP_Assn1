@@ -251,77 +251,95 @@ private fun ErrorMessage(message: String, isDarkMode: Boolean, onRetry: () -> Un
 }
 
 @Composable
-fun WeeklySleepReport(records: List<SleepRecord>, isDarkMode: Boolean) {
+fun WeeklySleepReport(records: List<SleepRecord?>, isDarkMode: Boolean) {
     val blueColor = if (isDarkMode) Color(0xFF6599FF) else Color(0xFF4A80F0)         // light: deeper blue
     val labelColor = if (isDarkMode) Color(0xFFA5A5BC) else Color(0xFF5C6B7A)        // light: grey-blue
     val faintColor = if (isDarkMode) Color(0xFF85859C) else Color(0xFF7A8794)        // light: soft grey
     val textColor = if (isDarkMode) Color(0xFFC5C5D8) else Color(0xFF1F2A37)         // light: dark navy text
     val dividerColor = if (isDarkMode) Color(0xFF201E28) else Color(0xFFC8E6D5)      // light: slightly deeper pale green
 
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row(horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(verticalArrangement = Arrangement.Center) {
-                Text(
-                    "AVERAGE SLEEP",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = labelColor,
-                )
-                val averageSleep = records.map { it.duration }.average()
-                val averageHours = averageSleep.toInt()
-                val averageMinutes = ((averageSleep - averageHours) * 60).toInt()
-
-                Text(
-                    "${averageHours}h ${averageMinutes}m",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = textColor,
-                )
-            }
-
-            Column(verticalArrangement = Arrangement.Center) {
-                Text(
-                    "GOAL REACHED",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = labelColor,
-                )
-
-                val goalMet = records.filter { it.duration >= 7.5 }
-                val amount = goalMet.size
-
-                Text(
-                    "${amount}/7",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = textColor,
-                )
-            }
-        }
-
+    if (records.isEmpty()) {
         Text(
-            "Sleep Duration",
+            "No sleep records available.",
             style = MaterialTheme.typography.bodyMedium,
             color = textColor,
             modifier = Modifier.fillMaxWidth()
         )
     }
+    else {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            val availableRecords = records.filterNotNull()
 
-    WeeklySleepDurationChart(records, isDarkMode)
+            Row(horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(verticalArrangement = Arrangement.Center) {
+                    Text(
+                        "AVERAGE SLEEP",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = labelColor,
+                    )
+                    val averageSleep = if (availableRecords.isNotEmpty()) {
+                        availableRecords.map { it.duration }.average()
+                    }
+                    else {
+                        0.0
+                    }
 
-    HorizontalDivider(color = dividerColor)
+                    val averageHours = averageSleep.toInt()
+                    val averageMinutes = ((averageSleep - averageHours) * 60).toInt()
 
-    Text(
-        "Sleep Stages",
-        style = MaterialTheme.typography.bodyMedium,
-        color = textColor,
-        modifier = Modifier.fillMaxWidth()
-    )
+                    Text(
+                        "${averageHours}h ${averageMinutes}m",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = textColor,
+                    )
+                }
 
-    WeeklySleepStagesChart(records, isDarkMode)
+                Column(verticalArrangement = Arrangement.Center) {
+                    Text(
+                        "GOAL REACHED",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = labelColor,
+                    )
+
+                    val goalMet = availableRecords.filter { it.duration >= 7.5 }
+                    val amount = goalMet.size
+
+                    Text(
+                        "${amount}/7",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = textColor,
+                    )
+                }
+            }
+
+            Text(
+                "Sleep Duration",
+                style = MaterialTheme.typography.bodyMedium,
+                color = textColor,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        WeeklySleepDurationChart(records, isDarkMode)
+
+        HorizontalDivider(color = dividerColor)
+
+        Text(
+            "Sleep Stages",
+            style = MaterialTheme.typography.bodyMedium,
+            color = textColor,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        WeeklySleepStagesChart(records, isDarkMode)
+    }
 }
 
 @Composable
-fun WeeklySleepDurationChart(records: List<SleepRecord>, isDarkMode: Boolean) {
+fun WeeklySleepDurationChart(records: List<SleepRecord?>, isDarkMode: Boolean) {
     val blueColor = if (isDarkMode) Color(0xFF6599FF) else Color(0xFF4A80F0)         // light: deeper blue
     val labelColor = if (isDarkMode) Color(0xFFA5A5BC) else Color(0xFF5C6B7A)        // light: grey-blue
     val faintColor = if (isDarkMode) Color(0xFF85859C) else Color(0xFF7A8794)        // light: soft grey
@@ -382,25 +400,33 @@ fun WeeklySleepDurationChart(records: List<SleepRecord>, isDarkMode: Boolean) {
                     val dateParser = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
                     val dayFormatter = SimpleDateFormat("EEE", Locale.getDefault())
 
-                    records.forEach { record ->
+                    val weekDays = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+                    records.forEachIndexed { index, record ->
                         Column(
                             modifier = Modifier.fillMaxHeight(),
                             verticalArrangement = Arrangement.Bottom,
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .width(20.dp)
-                                    .fillMaxHeight(
-                                        (record.duration / 12.0).toFloat()
-                                    )
-                                    .background(blueColor)
-                            )
+                            if (record != null) {
+                                Box(
+                                    modifier = Modifier
+                                        .width(20.dp)
+                                        .fillMaxHeight((record.duration / 12.0).toFloat())
+                                        .background(blueColor)
+                                )
+                            } else {
+                                Spacer(
+                                    modifier = Modifier
+                                        .width(20.dp)
+                                        .fillMaxHeight(0f)
+                                )
+                            }
 
-                            val date = dateParser.parse(record.date)
+                            val date = record?.let { dateParser.parse(it.date) }
 
                             Text(
-                                text = date?.let { dayFormatter.format(it) } ?: "",
+                                text = weekDays[index],
                                 color = labelColor,
                                 textAlign = TextAlign.Center,
                                 style = MaterialTheme.typography.bodySmall
@@ -414,7 +440,7 @@ fun WeeklySleepDurationChart(records: List<SleepRecord>, isDarkMode: Boolean) {
 }
 
 @Composable
-fun WeeklySleepStagesChart(records: List<SleepRecord>, isDarkMode: Boolean) {
+fun WeeklySleepStagesChart(records: List<SleepRecord?>, isDarkMode: Boolean) {
     val greenColor = if (isDarkMode) Color(0xFF65D6A0) else Color(0xFF2E9E6B)        // light: deeper green
     val blueColor = if (isDarkMode) Color(0xFF6599FF) else Color(0xFF4A80F0)         // light: deeper blue
     val textColor = if (isDarkMode) Color(0xFFC5C5D8) else Color(0xFF1F2A37)         // light: dark navy text
@@ -431,17 +457,17 @@ fun WeeklySleepStagesChart(records: List<SleepRecord>, isDarkMode: Boolean) {
         val dateParser = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
         val dayFormatter = SimpleDateFormat("EEE", Locale.getDefault())
 
-        records.forEach { record ->
+        val weekDays = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+        records.forEachIndexed { index, record ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(20.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val date = dateParser.parse(record.date)
-
                 Text(
-                    text = date?.let { dayFormatter.format(it) } ?: "",
+                    text = weekDays[index],
                     color = faintColor,
                     textAlign = TextAlign.Start,
                     style = MaterialTheme.typography.bodySmall,
@@ -453,33 +479,41 @@ fun WeeklySleepStagesChart(records: List<SleepRecord>, isDarkMode: Boolean) {
                         .weight(1f)
                         .fillMaxHeight()
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .weight(record.sleepStages.rem.toFloat())
-                            .fillMaxHeight()
-                            .background(blueColor)
-                    )
+                    if (record != null) {
+                        Box(
+                            modifier = Modifier
+                                .weight(record.sleepStages.rem.toFloat())
+                                .fillMaxHeight()
+                                .background(blueColor)
+                        )
 
-                    Box(
-                        modifier = Modifier
-                            .weight(record.sleepStages.light.toFloat())
-                            .fillMaxHeight()
-                            .background(labelColor)
-                    )
+                        Box(
+                            modifier = Modifier
+                                .weight(record.sleepStages.light.toFloat())
+                                .fillMaxHeight()
+                                .background(labelColor)
+                        )
 
-                    Box(
-                        modifier = Modifier
-                            .weight(record.sleepStages.deep.toFloat())
-                            .fillMaxHeight()
-                            .background(greenColor)
-                    )
+                        Box(
+                            modifier = Modifier
+                                .weight(record.sleepStages.deep.toFloat())
+                                .fillMaxHeight()
+                                .background(greenColor)
+                        )
 
-                    Box(
-                        modifier = Modifier
-                            .weight((12 - record.duration).toFloat())
-                            .fillMaxHeight()
-                            .background(emptyColor)
-                    )
+                        Box(
+                            modifier = Modifier
+                                .weight((12 - record.duration).toFloat())
+                                .fillMaxHeight()
+                                .background(emptyColor)
+                        )
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(emptyColor)
+                        )
+                    }
                 }
             }
         }

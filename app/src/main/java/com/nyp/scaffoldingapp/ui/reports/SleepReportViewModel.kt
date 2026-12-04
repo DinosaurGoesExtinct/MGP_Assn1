@@ -9,6 +9,9 @@ import kotlinx.coroutines.launch
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
 class SleepReportViewModel : ViewModel() {
 
@@ -22,7 +25,11 @@ class SleepReportViewModel : ViewModel() {
         viewModelScope.launch {
             _state.value = UiState.Loading
             try {
-                _state.value = UiState.Ready(SleepAPI.fetchSleepRecords())
+                val records = SleepAPI.fetchSleepRecords()
+                val weeklyRecords = getWeekDates().map { date ->
+                    records.find { it.date == date }
+                }
+                _state.value = UiState.Ready(weeklyRecords)
             }
             catch (e: SocketTimeoutException) {
                 _state.value = UiState.Failed("Server took too long to respond. Please try again.")
@@ -37,5 +44,19 @@ class SleepReportViewModel : ViewModel() {
                 _state.value = UiState.Failed("Could not reach the server. Please try again.")
             }
         }
+    }
+}
+
+fun getWeekDates(): List<String> {
+    val calendar = Calendar.getInstance()
+
+    calendar.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+
+    val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+
+    return (0..6).map {
+        val date = dateFormat.format(calendar.time)
+        calendar.add(Calendar.DAY_OF_MONTH, 1)
+        date
     }
 }
