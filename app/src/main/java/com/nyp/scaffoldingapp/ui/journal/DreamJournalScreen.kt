@@ -24,9 +24,20 @@ import com.nyp.scaffoldingapp.ui.theme.ScaffoldingTheme
 
 @Composable
 fun DreamJournalScreen(
+    isDarkMode: Boolean,
     modifier: Modifier = Modifier,
     viewModel: DreamJournalViewModel = viewModel()
 ) {
+    val backgroundTop = if (isDarkMode) Color(0xFF191927) else Color(0xFFFFFFFF)     // light: white
+    val backgroundBottom = if (isDarkMode) Color(0xFF090910) else Color(0xFFE3F2FD)  // light: pale blue
+    val greenColor = if (isDarkMode) Color(0xFF65D6A0) else Color(0xFF2E9E6B)        // light: deeper green, readable on white
+    val blueColor = if (isDarkMode) Color(0xFF6599FF) else Color(0xFF4A80F0)         // light: deeper blue
+    val textColor = if (isDarkMode) Color(0xFFC5C5D8) else Color(0xFF1F2A37)         // light: dark navy text
+    val labelColor = if (isDarkMode) Color(0xFFA5A5BC) else Color(0xFF5C6B7A)        // light: grey-blue
+    val hintColor = if (isDarkMode) Color(0xFF9292A8) else Color(0xFF7A8794)         // light: soft grey
+    val borderColor = if (isDarkMode) Color(0xFF45455A) else Color(0xFFB0C4CE)       // light: pale grey-blue
+    val buttonTextColor = if (isDarkMode) Color(0xFF090910) else Color(0xFFFFFFFF)   // light: white
+
     val notes by viewModel.notes.collectAsState()
 
     var isWriting by rememberSaveable { mutableStateOf(false) }
@@ -40,28 +51,28 @@ fun DreamJournalScreen(
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFF191927),
-                        Color(0xFF090910)
+                        backgroundTop,
+                        backgroundBottom
+                    )
                 )
-            )
-        ).padding(24.dp),
+            ).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
 
         Text(
             "Dream Journal",
             style = MaterialTheme.typography.headlineLarge,
-            color = Color(0xFF65D6A0),
+            color = greenColor,
             modifier = Modifier.fillMaxWidth()
         )
         Text(
             "Write about your day",
             style = MaterialTheme.typography.bodyMedium,
-            color = Color(0xFFA5A5BC),
+            color = labelColor,
             modifier = Modifier.fillMaxWidth().offset(y = (-15).dp)
         )
 
-        HorizontalDivider(color = Color(0xFFA5A5BC), thickness = 3.dp)
+        HorizontalDivider(color = labelColor, thickness = 3.dp)
 
         AnimatedVisibility (
             visible = isWriting,
@@ -78,13 +89,13 @@ fun DreamJournalScreen(
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 4,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color(0xFFC5C5D8),
-                        unfocusedTextColor = Color(0xFFC5C5D8),
-                        focusedBorderColor = Color(0xFF6599FF),
-                        unfocusedBorderColor = Color(0xFF45455A),
-                        focusedLabelColor = Color(0xFF6599FF),
-                        unfocusedLabelColor = Color(0xFF9292A8),
-                        cursorColor = Color(0xFF6599FF)
+                        focusedTextColor = textColor,
+                        unfocusedTextColor = textColor,
+                        focusedBorderColor = blueColor,
+                        unfocusedBorderColor = borderColor,
+                        focusedLabelColor = blueColor,
+                        unfocusedLabelColor = hintColor,
+                        cursorColor = blueColor
                     )
                 )
 
@@ -99,12 +110,12 @@ fun DreamJournalScreen(
                         },
                         shape = RoundedCornerShape(4.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF6599FF)
+                            containerColor = blueColor
                         ),
                         modifier = Modifier.weight(1f),
                         enabled = newNote.isNotBlank()
                     ) {
-                        Text("Save", color = Color(0xFF090910))
+                        Text("Save", color = buttonTextColor)
                     }
 
                     OutlinedButton(
@@ -129,11 +140,11 @@ fun DreamJournalScreen(
                 onClick = { isWriting = true },
                 shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF6599FF)
+                    containerColor = blueColor
                 ),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("+ New Journal Note", color = Color(0xFF090910))
+                Text("+ New Journal Note", color = buttonTextColor)
             }
         }
 
@@ -149,7 +160,7 @@ fun DreamJournalScreen(
                     ) {
                         Text(
                             "Empty...",
-                            color = Color(0xFFA5A5BC),
+                            color = labelColor,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -163,6 +174,7 @@ fun DreamJournalScreen(
                         note = note,
                         onDelete = { viewModel.deleteNote(note.id) },
                         viewModel = viewModel,
+                        isDarkMode = isDarkMode,
                         modifier = Modifier.animateItem(
                             fadeInSpec = tween(300),
                             fadeOutSpec = tween(300)
@@ -179,8 +191,16 @@ fun JournalNoteCard(
     note: JournalNote,
     onDelete: () -> Unit,
     viewModel: DreamJournalViewModel,
+    isDarkMode: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val noteCardColor = if (isDarkMode) Color(0xFF11111D) else Color(0xFFE0F2E9)     // light: pale green
+    val borderColor = if (isDarkMode) Color(0xFF45455A) else Color(0xFFB0C4CE)       // light: pale grey-blue
+    val textColor = if (isDarkMode) Color(0xFFC5C5D8) else Color(0xFF1F2A37)         // light: dark navy text
+    val labelColor = if (isDarkMode) Color(0xFFA5A5BC) else Color(0xFF5C6B7A)        // light: grey-blue
+    val faintColor = if (isDarkMode) Color(0xFF85859C) else Color(0xFF7A8794)        // light: soft grey
+    val dividerColor = if (isDarkMode) Color(0xFF201E28) else Color(0xFFC8E6D5)      // light: slightly deeper pale green
+
     var isExpanded by rememberSaveable(note.id) {
         mutableStateOf(false)
     }
@@ -191,11 +211,11 @@ fun JournalNoteCard(
                 isExpanded = !isExpanded
             },
         colors = CardDefaults.cardColors(
-            containerColor = Color(0xFF11111D)
+            containerColor = noteCardColor
         ),
         border = BorderStroke(
             1.dp,
-            Color(0xFF45455A)
+            borderColor
         )
     ) {
         Column(
@@ -208,17 +228,17 @@ fun JournalNoteCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(note.noteDate,
-                    color = Color(0xFFC5C5D8),
+                    color = textColor,
                     style = MaterialTheme.typography.titleMedium
                 )
 
                 Text(note.noteTime,
-                    color = Color(0xFF85859C),
+                    color = faintColor,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
 
-            HorizontalDivider(color = Color(0xFFA5A5BC))
+            HorizontalDivider(color = labelColor)
 
             AnimatedVisibility(
                 visible = isExpanded,
@@ -228,9 +248,9 @@ fun JournalNoteCard(
                 Column(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(note.noteText, color = Color(0xFFC5C5D8),)
+                    Text(note.noteText, color = textColor,)
 
-                    HorizontalDivider(color = Color(0xFF201E28))
+                    HorizontalDivider(color = dividerColor)
 
                     Button(
                         onClick = { viewModel.deleteNote(note.id) },
@@ -252,6 +272,6 @@ fun JournalNoteCard(
 @Composable
 fun SleepTrackerScreenPreview() {
     ScaffoldingTheme {
-        DreamJournalScreen()
+        DreamJournalScreen(isDarkMode = true)
     }
 }

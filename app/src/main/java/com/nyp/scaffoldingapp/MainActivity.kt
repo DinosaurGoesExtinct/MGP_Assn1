@@ -85,8 +85,8 @@ class MainActivity : ComponentActivity() {
             // the navigation bar.
             Box(Modifier.padding(padding).fillMaxSize()) {
                 when (selectedTab) {
-                    Tab.PAGE1 -> SleepReportScreen(dailySleepRecord = sleepTrackerViewModel.dailySleepRecord)
-                    Tab.PAGE2 -> DreamJournalScreen()
+                    Tab.PAGE1 -> SleepReportScreen(dailySleepRecord = sleepTrackerViewModel.dailySleepRecord, isDarkMode = isDarkMode)
+                    Tab.PAGE2 -> DreamJournalScreen(isDarkMode = isDarkMode)
                     Tab.PAGE3 -> SleepTrackerScreen(isDarkMode = isDarkMode)
                     Tab.PAGE4 -> SettingsScreen(
                         isDarkMode = isDarkMode,

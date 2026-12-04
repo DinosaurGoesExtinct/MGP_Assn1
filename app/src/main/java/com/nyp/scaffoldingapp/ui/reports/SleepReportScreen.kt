@@ -26,7 +26,8 @@ import java.util.Locale
 fun SleepReportScreen(
     modifier: Modifier = Modifier,
     viewModel: SleepReportViewModel = viewModel(),          // the same ViewModel survives rotation
-    dailySleepRecord: DailySleepRecord?
+    dailySleepRecord: DailySleepRecord?,
+    isDarkMode: Boolean
 ) {
     // Subscribe: whenever the ViewModel sets a new state, this screen recomposes.
     val state by viewModel.state.collectAsState()
@@ -35,7 +36,7 @@ fun SleepReportScreen(
         // "val current = state" is needed: Kotlin cannot smart-cast a delegated property.
         when (val current = state) {
             is UiState.Loading ->  CircularProgressIndicator()
-            is UiState.Ready -> SleepReportScreen(current.records, dailySleepRecord)
+            is UiState.Ready -> SleepReportScreen(current.records, dailySleepRecord, isDarkMode)
             is UiState.Failed -> ErrorMessage(current.message, onRetry = viewModel::load)
         }
     }
@@ -44,15 +45,26 @@ fun SleepReportScreen(
 @Composable
 private fun SleepReportScreen(
     records: List<SleepRecord>,
-    dailySleepRecord: DailySleepRecord?) {
+    dailySleepRecord: DailySleepRecord?,
+    isDarkMode: Boolean) {
+
+    val backgroundTop = if (isDarkMode) Color(0xFF191927) else Color(0xFFFFFFFF)     // light: white
+    val backgroundBottom = if (isDarkMode) Color(0xFF090910) else Color(0xFFE3F2FD)  // light: pale blue
+    val greenColor = if (isDarkMode) Color(0xFF65D6A0) else Color(0xFF2E9E6B)        // light: deeper green, readable on white
+    val blueColor = if (isDarkMode) Color(0xFF6599FF) else Color(0xFF4A80F0)         // light: deeper blue
+    val textColor = if (isDarkMode) Color(0xFFC5C5D8) else Color(0xFF1F2A37)         // light: dark navy text
+    val labelColor = if (isDarkMode) Color(0xFFA5A5BC) else Color(0xFF5C6B7A)        // light: grey-blue
+    val dividerColor = if (isDarkMode) Color(0xFF201E28) else Color(0xFFC8E6D5)      // light: slightly deeper pale green
+    val trackColor = if (isDarkMode) Color(0xFF30303D) else Color(0xFFE0F2E9)        // light: pale green
+
     LazyColumn (
         modifier = Modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFF191927),
-                        Color(0xFF090910)
+                        backgroundTop,
+                        backgroundBottom
                     )
                 )
             )
@@ -65,19 +77,19 @@ private fun SleepReportScreen(
                 Text(
                     "Sleep Reports",
                     style = MaterialTheme.typography.headlineLarge,
-                    color = Color(0xFF65D6A0),
+                    color = greenColor,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(
                     "Weekly Report",
                     style = MaterialTheme.typography.headlineSmall,
-                    color = Color(0xFFC5C5D8),
+                    color = textColor,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(
                     "THIS WEEK",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFFA5A5BC),
+                    color = labelColor,
                     modifier = Modifier
                         .fillMaxWidth()
                         .offset(y = (-15).dp)
@@ -91,7 +103,7 @@ private fun SleepReportScreen(
                         Text(
                             "AVERAGE SLEEP",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFFA5A5BC),
+                            color = labelColor,
                         )
                         val averageSleep = records.map { it.duration }.average()
                         val averageHours = averageSleep.toInt()
@@ -100,7 +112,7 @@ private fun SleepReportScreen(
                         Text(
                             "${averageHours}h ${averageMinutes}m",
                             style = MaterialTheme.typography.headlineSmall,
-                            color = Color(0xFFC5C5D8),
+                            color = textColor,
                         )
                     }
 
@@ -108,7 +120,7 @@ private fun SleepReportScreen(
                         Text(
                             "GOAL REACHED",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFFA5A5BC),
+                            color = labelColor,
                         )
 
                         val goalMet = records.filter { it.duration >= 7.5 }
@@ -117,7 +129,7 @@ private fun SleepReportScreen(
                         Text(
                             "${amount}/7",
                             style = MaterialTheme.typography.headlineSmall,
-                            color = Color(0xFFC5C5D8),
+                            color = textColor,
                         )
                     }
                 }
@@ -125,27 +137,27 @@ private fun SleepReportScreen(
                 Text(
                     "Sleep Duration",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFFC5C5D8),
+                    color = textColor,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
         }
 
         item() {
-            WeeklySleepChart(records)
+            WeeklySleepChart(records, isDarkMode)
 
-            HorizontalDivider(color = Color(0xFF201E28))
+            HorizontalDivider(color = dividerColor)
         }
 
         item() {
             Text(
                 "Sleep Stages",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFFC5C5D8),
+                color = textColor,
                 modifier = Modifier.fillMaxWidth()
             )
 
-            WeeklySleepStagesChart(records)
+            WeeklySleepStagesChart(records, isDarkMode)
 
             HorizontalDivider()
         }
@@ -155,14 +167,14 @@ private fun SleepReportScreen(
                 Text(
                     "Daily Report",
                     style = MaterialTheme.typography.headlineSmall,
-                    color = Color(0xFFC5C5D8),
+                    color = textColor,
                     modifier = Modifier.fillMaxWidth()
                 )
 
                 Text(
                     dailySleepRecord?.sleepDate ?: "No record",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFFC5C5D8),
+                    color = textColor,
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -170,14 +182,14 @@ private fun SleepReportScreen(
                     Text(
                         "TOTAL SLEEP",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFFA5A5BC),
+                        color = labelColor,
                     )
                     Text(
                         dailySleepRecord?.let {
                             "${it.sleepDuration.inWholeHours}h ${it.sleepDuration.inWholeMinutes % 60}m"
                         } ?: "No record",
                         style = MaterialTheme.typography.headlineSmall,
-                        color = Color(0xFFC5C5D8),
+                        color = textColor,
                     )
                 }
 
@@ -189,12 +201,12 @@ private fun SleepReportScreen(
                         Text(
                             "BED TIME",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFFA5A5BC),
+                            color = labelColor,
                         )
                         Text(
                             dailySleepRecord?.bedTime ?: "No record",
                             style = MaterialTheme.typography.headlineSmall,
-                            color = Color(0xFFC5C5D8),
+                            color = textColor,
                         )
                     }
 
@@ -202,12 +214,12 @@ private fun SleepReportScreen(
                         Text(
                             "WAKE TIME",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFFA5A5BC),
+                            color = labelColor,
                         )
                         Text(
                             dailySleepRecord?.wakeTime ?: "No record",
                             style = MaterialTheme.typography.headlineSmall,
-                            color = Color(0xFFC5C5D8),
+                            color = textColor,
                         )
                     }
                 }
@@ -219,11 +231,11 @@ private fun SleepReportScreen(
                 ) {
                     Text(
                         "Sleep Quality",
-                        color = Color(0xFFA5A5BC),
+                        color = labelColor,
                     )
                     Text(
                         dailySleepRecord?.let { "${it.sleepQuality}% " } ?: "No record",
-                        color = Color(0xFFC5C5D8),
+                        color = textColor,
                     )
                 }
                 LinearProgressIndicator(
@@ -231,16 +243,16 @@ private fun SleepReportScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(8.dp),
-                    color = Color(0xFF6599FF),
-                    trackColor = Color(0xFF30303D),
+                    color = blueColor,
+                    trackColor = trackColor,
                 )
 
-                HorizontalDivider(color = Color(0xFF201E28))
+                HorizontalDivider(color = dividerColor)
 
                 Text(
                     "Sleep Analysis",
                     style = MaterialTheme.typography.titleMedium,
-                    color = Color(0xFFC5C5D8),
+                    color = textColor,
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -249,11 +261,11 @@ private fun SleepReportScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Snoring", color = Color(0xFFA5A5BC))
+                    Text("Snoring", color = labelColor)
                     Text(
                         dailySleepRecord?.let {"${it.sleepDuration.inWholeHours}h ${it.sleepDuration.inWholeMinutes % 60}m"}
                             ?: "No record"
-                        , color = Color(0xFFC5C5D8)
+                        , color = textColor
                     )
                 }
 
@@ -262,11 +274,11 @@ private fun SleepReportScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Tossing & Turning", color = Color(0xFFA5A5BC))
+                    Text("Tossing & Turning", color = labelColor)
                     Text(
                         dailySleepRecord?.let {"${it.tossingDuration.inWholeHours}h ${it.tossingDuration.inWholeMinutes % 60}m"}
                             ?: "No record"
-                        , color = Color(0xFFC5C5D8)
+                        , color = textColor
                     )
                 }
 
@@ -275,11 +287,11 @@ private fun SleepReportScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Time until REM sleep", color = Color(0xFFA5A5BC))
+                    Text("Time until REM sleep", color = labelColor)
                     Text(
                         dailySleepRecord?.let {"${it.timeUntilREM.inWholeHours}h ${it.timeUntilREM.inWholeMinutes % 60}m"}
                             ?: "No record",
-                        color = Color(0xFFC5C5D8)
+                        color = textColor
                     )
                 }
             }
@@ -298,7 +310,11 @@ private fun ErrorMessage(message: String, onRetry: () -> Unit) {
 }
 
 @Composable
-fun WeeklySleepChart(records: List<SleepRecord>) {
+fun WeeklySleepChart(records: List<SleepRecord>, isDarkMode: Boolean) {
+    val blueColor = if (isDarkMode) Color(0xFF6599FF) else Color(0xFF4A80F0)         // light: deeper blue
+    val labelColor = if (isDarkMode) Color(0xFFA5A5BC) else Color(0xFF5C6B7A)        // light: grey-blue
+    val faintColor = if (isDarkMode) Color(0xFF85859C) else Color(0xFF7A8794)        // light: soft grey
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -319,23 +335,23 @@ fun WeeklySleepChart(records: List<SleepRecord>) {
                 horizontalAlignment = Alignment.End
             ) {
                 Text("12h",
-                    color = Color(0xFF85859C),
+                    color = faintColor,
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text("9h",
-                    color = Color(0xFF85859C),
+                    color = faintColor,
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text("6h",
-                    color = Color(0xFF85859C),
+                    color = faintColor,
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text("3h",
-                    color = Color(0xFF85859C),
+                    color = faintColor,
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text("0h",
-                    color = Color(0xFF85859C),
+                    color = faintColor,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -367,14 +383,14 @@ fun WeeklySleepChart(records: List<SleepRecord>) {
                                     .fillMaxHeight(
                                         (record.duration / 12.0).toFloat()
                                     )
-                                    .background(Color(0xFF6599FF))
+                                    .background(blueColor)
                             )
 
                             val date = dateParser.parse(record.date)
 
                             Text(
                                 text = date?.let { dayFormatter.format(it) } ?: "",
-                                color = Color(0xFFA5A5BC),
+                                color = labelColor,
                                 textAlign = TextAlign.Center,
                                 style = MaterialTheme.typography.bodySmall
                             )
@@ -388,7 +404,14 @@ fun WeeklySleepChart(records: List<SleepRecord>) {
 }
 
 @Composable
-fun WeeklySleepStagesChart(records: List<SleepRecord>) {
+fun WeeklySleepStagesChart(records: List<SleepRecord>, isDarkMode: Boolean) {
+    val greenColor = if (isDarkMode) Color(0xFF65D6A0) else Color(0xFF2E9E6B)        // light: deeper green
+    val blueColor = if (isDarkMode) Color(0xFF6599FF) else Color(0xFF4A80F0)         // light: deeper blue
+    val textColor = if (isDarkMode) Color(0xFFC5C5D8) else Color(0xFF1F2A37)         // light: dark navy text
+    val labelColor = if (isDarkMode) Color(0xFFA5A5BC) else Color(0xFF5C6B7A)        // light: grey-blue
+    val faintColor = if (isDarkMode) Color(0xFF85859C) else Color(0xFF7A8794)        // light: soft grey
+    val emptyColor = if (isDarkMode) Color(0xFF292936) else Color(0xFFE8EEF2)        // light: very pale grey
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -409,7 +432,7 @@ fun WeeklySleepStagesChart(records: List<SleepRecord>) {
 
                 Text(
                     text = date?.let { dayFormatter.format(it) } ?: "",
-                    color = Color(0xFF85859C),
+                    color = faintColor,
                     textAlign = TextAlign.Start,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.width(40.dp),
@@ -424,28 +447,28 @@ fun WeeklySleepStagesChart(records: List<SleepRecord>) {
                         modifier = Modifier
                             .weight(record.sleepStages.rem.toFloat())
                             .fillMaxHeight()
-                            .background(Color(0xFF6599FF))
+                            .background(blueColor)
                     )
 
                     Box(
                         modifier = Modifier
                             .weight(record.sleepStages.light.toFloat())
                             .fillMaxHeight()
-                            .background(Color(0xFFA5A5BC))
+                            .background(labelColor)
                     )
 
                     Box(
                         modifier = Modifier
                             .weight(record.sleepStages.deep.toFloat())
                             .fillMaxHeight()
-                            .background(Color(0xFF65D6A0))
+                            .background(greenColor)
                     )
 
                     Box(
                         modifier = Modifier
                             .weight((12 - record.duration).toFloat())
                             .fillMaxHeight()
-                            .background(Color(0xFF292936))
+                            .background(emptyColor)
                     )
                 }
             }
@@ -463,23 +486,23 @@ fun WeeklySleepStagesChart(records: List<SleepRecord>) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text("0h",
-                    color = Color(0xFF85859C),
+                    color = faintColor,
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text("3h",
-                    color = Color(0xFF85859C),
+                    color = faintColor,
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text("6h",
-                    color = Color(0xFF85859C),
+                    color = faintColor,
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text("9h",
-                    color = Color(0xFF85859C),
+                    color = faintColor,
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text("12h",
-                    color = Color(0xFF85859C),
+                    color = faintColor,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -494,14 +517,14 @@ fun WeeklySleepStagesChart(records: List<SleepRecord>) {
                 Box(
                     modifier = Modifier
                         .size(10.dp)
-                        .background(Color(0xFF6599FF))
+                        .background(blueColor)
                 )
 
                 Spacer(modifier = Modifier.width(5.dp))
 
                 Text(
                     text = "REM",
-                    color = Color(0xFFC5C5D8),
+                    color = textColor,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -512,14 +535,14 @@ fun WeeklySleepStagesChart(records: List<SleepRecord>) {
                 Box(
                     modifier = Modifier
                         .size(10.dp)
-                        .background(Color(0xFFA5A5BC))
+                        .background(labelColor)
                 )
 
                 Spacer(modifier = Modifier.width(5.dp))
 
                 Text(
                     text = "Light",
-                    color = Color(0xFFC5C5D8),
+                    color = textColor,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -530,14 +553,14 @@ fun WeeklySleepStagesChart(records: List<SleepRecord>) {
                 Box(
                     modifier = Modifier
                         .size(10.dp)
-                        .background(Color(0xFF65D6A0))
+                        .background(greenColor)
                 )
 
                 Spacer(modifier = Modifier.width(5.dp))
 
                 Text(
                     text = "Deep",
-                    color = Color(0xFFC5C5D8),
+                    color = textColor,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
