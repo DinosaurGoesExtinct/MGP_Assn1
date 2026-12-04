@@ -118,6 +118,17 @@ fun SleepTrackerScreen(
             ) {
                 Text("Save")
             }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            //Speed button
+            OutlinedButton(onClick = { viewModel.toggleSpeed() },
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = textColor)
+            ) {
+                Text(if (viewModel.speed == 1) "Speed up (600x)" else "Normal speed")
+            }
 
             OutlinedButton(onClick = {
                 viewModel.reset()
@@ -127,15 +138,6 @@ fun SleepTrackerScreen(
             ) {
                 Text("Reset")
             }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        //Speed button
-        OutlinedButton(onClick = { viewModel.toggleSpeed() },
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = textColor)
-        ) {
-            Text(if (viewModel.speed == 1) "Speed up (600x)" else "Normal speed")
         }
 
         //show results after stopping timer
