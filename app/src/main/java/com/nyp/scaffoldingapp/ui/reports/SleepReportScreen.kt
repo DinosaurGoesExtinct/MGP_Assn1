@@ -16,11 +16,17 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nyp.scaffoldingapp.sleepData.SleepRecord
 import com.nyp.scaffoldingapp.ui.tracker.DailySleepRecord
 import java.text.SimpleDateFormat
 import java.util.Locale
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 
 @Composable
 fun SleepReportScreen(
@@ -168,6 +174,7 @@ fun SleepReportScreen(
                         color = textColor,
                     )
                 }
+
                 LinearProgressIndicator(
                     progress = { dailySleepRecord?.let { it.sleepQuality/100f } ?: 0f },
                     modifier = Modifier
@@ -258,6 +265,12 @@ fun WeeklySleepReport(records: List<SleepRecord?>, isDarkMode: Boolean) {
     val textColor = if (isDarkMode) Color(0xFFC5C5D8) else Color(0xFF1F2A37)         // light: dark navy text
     val dividerColor = if (isDarkMode) Color(0xFF201E28) else Color(0xFFC8E6D5)      // light: slightly deeper pale green
 
+    var animateBars by remember { mutableStateOf(false) }
+
+    LaunchedEffect(records) {
+        animateBars = true
+    }
+
     if (records.isEmpty()) {
         Text(
             "No sleep records available.",
@@ -323,7 +336,7 @@ fun WeeklySleepReport(records: List<SleepRecord?>, isDarkMode: Boolean) {
             )
         }
 
-        WeeklySleepDurationChart(records, isDarkMode)
+        WeeklySleepDurationChart(records, isDarkMode, animateBars)
 
         HorizontalDivider(color = dividerColor)
 
@@ -334,12 +347,12 @@ fun WeeklySleepReport(records: List<SleepRecord?>, isDarkMode: Boolean) {
             modifier = Modifier.fillMaxWidth()
         )
 
-        WeeklySleepStagesChart(records, isDarkMode)
+        WeeklySleepStagesChart(records, isDarkMode, animateBars)
     }
 }
 
 @Composable
-fun WeeklySleepDurationChart(records: List<SleepRecord?>, isDarkMode: Boolean) {
+fun WeeklySleepDurationChart(records: List<SleepRecord?>, isDarkMode: Boolean, animateBars: Boolean) {
     val blueColor = if (isDarkMode) Color(0xFF6599FF) else Color(0xFF4A80F0)         // light: deeper blue
     val labelColor = if (isDarkMode) Color(0xFFA5A5BC) else Color(0xFF5C6B7A)        // light: grey-blue
     val faintColor = if (isDarkMode) Color(0xFF85859C) else Color(0xFF7A8794)        // light: soft grey
@@ -409,10 +422,15 @@ fun WeeklySleepDurationChart(records: List<SleepRecord?>, isDarkMode: Boolean) {
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             if (record != null) {
+                                val animatedDuration by animateFloatAsState(
+                                    targetValue = if (animateBars) (record.duration / 12.0).toFloat() else 0f,
+                                    animationSpec = tween(durationMillis = 800),
+                                )
+
                                 Box(
                                     modifier = Modifier
                                         .width(20.dp)
-                                        .fillMaxHeight((record.duration / 12.0).toFloat())
+                                        .fillMaxHeight(animatedDuration)
                                         .background(blueColor)
                                 )
                             } else {
@@ -440,7 +458,7 @@ fun WeeklySleepDurationChart(records: List<SleepRecord?>, isDarkMode: Boolean) {
 }
 
 @Composable
-fun WeeklySleepStagesChart(records: List<SleepRecord?>, isDarkMode: Boolean) {
+fun WeeklySleepStagesChart(records: List<SleepRecord?>, isDarkMode: Boolean, animateBars: Boolean) {
     val greenColor = if (isDarkMode) Color(0xFF65D6A0) else Color(0xFF2E9E6B)        // light: deeper green
     val blueColor = if (isDarkMode) Color(0xFF6599FF) else Color(0xFF4A80F0)         // light: deeper blue
     val textColor = if (isDarkMode) Color(0xFFC5C5D8) else Color(0xFF1F2A37)         // light: dark navy text
@@ -480,30 +498,46 @@ fun WeeklySleepStagesChart(records: List<SleepRecord?>, isDarkMode: Boolean) {
                         .fillMaxHeight()
                 ) {
                     if (record != null) {
+                        val animatedREM by animateFloatAsState(
+                            targetValue = if (animateBars) record.sleepStages.rem.toFloat() else 0f,
+                            animationSpec = tween(800)
+                        )
                         Box(
                             modifier = Modifier
-                                .weight(record.sleepStages.rem.toFloat())
+                                .weight(animatedREM.coerceAtLeast(0.001f))
                                 .fillMaxHeight()
                                 .background(blueColor)
                         )
 
+                        val animatedLight by animateFloatAsState(
+                            targetValue = if (animateBars) record.sleepStages.light.toFloat() else 0f,
+                            animationSpec = tween(800)
+                        )
                         Box(
                             modifier = Modifier
-                                .weight(record.sleepStages.light.toFloat())
+                                .weight(animatedLight.coerceAtLeast(0.001f))
                                 .fillMaxHeight()
                                 .background(labelColor)
                         )
 
+                        val animatedDeep by animateFloatAsState(
+                            targetValue = if (animateBars) record.sleepStages.deep.toFloat() else 0f,
+                            animationSpec = tween(800)
+                        )
                         Box(
                             modifier = Modifier
-                                .weight(record.sleepStages.deep.toFloat())
+                                .weight(animatedDeep.coerceAtLeast(0.001f))
                                 .fillMaxHeight()
                                 .background(greenColor)
                         )
 
+                        val animatedEmpty by animateFloatAsState(
+                            targetValue = if (animateBars) (12 - record.duration).toFloat() else 12f,
+                            animationSpec = tween(800)
+                        )
                         Box(
                             modifier = Modifier
-                                .weight((12 - record.duration).toFloat())
+                                .weight(animatedEmpty.coerceAtMost(12f))
                                 .fillMaxHeight()
                                 .background(emptyColor)
                         )
