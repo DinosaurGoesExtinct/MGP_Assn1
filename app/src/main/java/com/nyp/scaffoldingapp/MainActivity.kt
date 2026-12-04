@@ -98,8 +98,6 @@ class MainActivity : ComponentActivity() {
                         Tab.PAGE4 -> SettingsScreen(
                             isDarkMode = isDarkMode,
                             onThemeChange = onThemeChange,
-                            changeLanguage = language,
-                            onLanguageChange = { language = it },
                         )
                     }
                 }

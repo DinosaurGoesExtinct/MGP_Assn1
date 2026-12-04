@@ -8,6 +8,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -19,8 +20,6 @@ import androidx.compose.foundation.layout.Arrangement
 fun SettingsScreen(
     isDarkMode : Boolean,
     onThemeChange: (Boolean) -> Unit,
-    changeLanguage: String,
-    onLanguageChange: (String) -> Unit,
 
 
     ) {
@@ -30,11 +29,7 @@ fun SettingsScreen(
     val greenColor = if (isDarkMode) Color(0xFF65D6A0) else Color(0xFF2E9E6B)        // light: deeper green, readable on white
     val blueColor = if (isDarkMode) Color(0xFF6599FF) else Color(0xFF4A80F0)         // light: deeper blue
     val textColor = if (isDarkMode) Color(0xFFC5C5D8) else Color(0xFF1F2A37)         // light: dark navy text
-    val labelColor = if (isDarkMode) Color(0xFFA5A5BC) else Color(0xFF5C6B7A)        // light: grey-blue
     val buttonTextColor = if (isDarkMode) Color(0xFF090910) else Color(0xFFFFFFFF)   // light: white
-
-    var showLanguages by remember { mutableStateOf(false) }
-    val languages = listOf("English", "中文", "Íslenska", "Norsk", "Gaeilge")
 
     // Which info pop-up is open, "" means none
     var infoTitle by rememberSaveable { mutableStateOf("") }
@@ -59,15 +54,10 @@ fun SettingsScreen(
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(
-            "Settings",
-            style = MaterialTheme.typography.headlineLarge,
-            color = greenColor
-        )
-
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text("Dark Mode", color = textColor)
 
@@ -79,26 +69,6 @@ fun SettingsScreen(
                     checkedThumbColor = buttonTextColor
                 )
             )
-        }
-        Row(modifier = Modifier.fillMaxWidth().clickable{showLanguages = !showLanguages},
-            horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Change Language", color = textColor)
-            Text(changeLanguage, color = labelColor)
-        }
-        if (showLanguages) {
-            languages.forEach { language ->
-                Text(
-                    language,
-                    color = textColor,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            onLanguageChange(language)
-                            showLanguages = false
-                        }
-                        .padding(start = 16.dp)
-                )
-            }
         }
         HorizontalDivider(color = cardColor)
 
