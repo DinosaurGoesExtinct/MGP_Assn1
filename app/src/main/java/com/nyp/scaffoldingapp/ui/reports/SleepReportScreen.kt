@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -21,30 +22,10 @@ import com.nyp.scaffoldingapp.ui.tracker.DailySleepRecord
 import java.text.SimpleDateFormat
 import java.util.Locale
 
-
 @Composable
 fun SleepReportScreen(
     modifier: Modifier = Modifier,
-    viewModel: SleepReportViewModel = viewModel(),          // the same ViewModel survives rotation
-    dailySleepRecord: DailySleepRecord?,
-    isDarkMode: Boolean
-) {
-    // Subscribe: whenever the ViewModel sets a new state, this screen recomposes.
-    val state by viewModel.state.collectAsState()
-
-    Box(modifier.fillMaxSize()) {
-        // "val current = state" is needed: Kotlin cannot smart-cast a delegated property.
-        when (val current = state) {
-            is UiState.Loading ->  CircularProgressIndicator()
-            is UiState.Ready -> SleepReportScreen(current.records, dailySleepRecord, isDarkMode)
-            is UiState.Failed -> ErrorMessage(current.message, onRetry = viewModel::load)
-        }
-    }
-}
-
-@Composable
-private fun SleepReportScreen(
-    records: List<SleepRecord>,
+    viewModel: SleepReportViewModel = viewModel(),
     dailySleepRecord: DailySleepRecord?,
     isDarkMode: Boolean) {
 
@@ -56,6 +37,8 @@ private fun SleepReportScreen(
     val labelColor = if (isDarkMode) Color(0xFFA5A5BC) else Color(0xFF5C6B7A)        // light: grey-blue
     val dividerColor = if (isDarkMode) Color(0xFF201E28) else Color(0xFFC8E6D5)      // light: slightly deeper pale green
     val trackColor = if (isDarkMode) Color(0xFF30303D) else Color(0xFFE0F2E9)        // light: pale green
+
+    val state by viewModel.state.collectAsState()
 
     LazyColumn (
         modifier = Modifier
@@ -94,71 +77,18 @@ private fun SleepReportScreen(
                         .fillMaxWidth()
                         .offset(y = (-15).dp)
                 )
-
-                Row(horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(verticalArrangement = Arrangement.Center) {
-                        Text(
-                            "AVERAGE SLEEP",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = labelColor,
-                        )
-                        val averageSleep = records.map { it.duration }.average()
-                        val averageHours = averageSleep.toInt()
-                        val averageMinutes = ((averageSleep - averageHours) * 60).toInt()
-
-                        Text(
-                            "${averageHours}h ${averageMinutes}m",
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = textColor,
-                        )
-                    }
-
-                    Column(verticalArrangement = Arrangement.Center) {
-                        Text(
-                            "GOAL REACHED",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = labelColor,
-                        )
-
-                        val goalMet = records.filter { it.duration >= 7.5 }
-                        val amount = goalMet.size
-
-                        Text(
-                            "${amount}/7",
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = textColor,
-                        )
-                    }
-                }
-
-                Text(
-                    "Sleep Duration",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = textColor,
-                    modifier = Modifier.fillMaxWidth()
-                )
             }
         }
 
         item() {
-            WeeklySleepChart(records, isDarkMode)
-
-            HorizontalDivider(color = dividerColor)
+            when (val current = state) {
+                is UiState.Loading ->  CircularProgressIndicator()
+                is UiState.Ready -> WeeklySleepReport(current.records, isDarkMode)
+                is UiState.Failed -> ErrorMessage(current.message, isDarkMode, onRetry = viewModel::load)
+            }
         }
 
         item() {
-            Text(
-                "Sleep Stages",
-                style = MaterialTheme.typography.bodyMedium,
-                color = textColor,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            WeeklySleepStagesChart(records, isDarkMode)
-
             HorizontalDivider()
         }
 
@@ -300,17 +230,98 @@ private fun SleepReportScreen(
 }
 
 @Composable
-private fun ErrorMessage(message: String, onRetry: () -> Unit) {
+private fun ErrorMessage(message: String, isDarkMode: Boolean, onRetry: () -> Unit) {
+    val blueColor = if (isDarkMode) Color(0xFF6599FF) else Color(0xFF4A80F0)         // light: deeper blue
+
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(message)
-        Button(onClick = onRetry) { Text("Retry") }
+        Button(
+            onClick = onRetry,
+            shape = RoundedCornerShape(10.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = blueColor
+            ),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Retry")
+        }
     }
 }
 
 @Composable
-fun WeeklySleepChart(records: List<SleepRecord>, isDarkMode: Boolean) {
+fun WeeklySleepReport(records: List<SleepRecord>, isDarkMode: Boolean) {
+    val blueColor = if (isDarkMode) Color(0xFF6599FF) else Color(0xFF4A80F0)         // light: deeper blue
+    val labelColor = if (isDarkMode) Color(0xFFA5A5BC) else Color(0xFF5C6B7A)        // light: grey-blue
+    val faintColor = if (isDarkMode) Color(0xFF85859C) else Color(0xFF7A8794)        // light: soft grey
+    val textColor = if (isDarkMode) Color(0xFFC5C5D8) else Color(0xFF1F2A37)         // light: dark navy text
+    val dividerColor = if (isDarkMode) Color(0xFF201E28) else Color(0xFFC8E6D5)      // light: slightly deeper pale green
+
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(verticalArrangement = Arrangement.Center) {
+                Text(
+                    "AVERAGE SLEEP",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = labelColor,
+                )
+                val averageSleep = records.map { it.duration }.average()
+                val averageHours = averageSleep.toInt()
+                val averageMinutes = ((averageSleep - averageHours) * 60).toInt()
+
+                Text(
+                    "${averageHours}h ${averageMinutes}m",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = textColor,
+                )
+            }
+
+            Column(verticalArrangement = Arrangement.Center) {
+                Text(
+                    "GOAL REACHED",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = labelColor,
+                )
+
+                val goalMet = records.filter { it.duration >= 7.5 }
+                val amount = goalMet.size
+
+                Text(
+                    "${amount}/7",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = textColor,
+                )
+            }
+        }
+
+        Text(
+            "Sleep Duration",
+            style = MaterialTheme.typography.bodyMedium,
+            color = textColor,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+
+    WeeklySleepDurationChart(records, isDarkMode)
+
+    HorizontalDivider(color = dividerColor)
+
+    Text(
+        "Sleep Stages",
+        style = MaterialTheme.typography.bodyMedium,
+        color = textColor,
+        modifier = Modifier.fillMaxWidth()
+    )
+
+    WeeklySleepStagesChart(records, isDarkMode)
+}
+
+@Composable
+fun WeeklySleepDurationChart(records: List<SleepRecord>, isDarkMode: Boolean) {
     val blueColor = if (isDarkMode) Color(0xFF6599FF) else Color(0xFF4A80F0)         // light: deeper blue
     val labelColor = if (isDarkMode) Color(0xFFA5A5BC) else Color(0xFF5C6B7A)        // light: grey-blue
     val faintColor = if (isDarkMode) Color(0xFF85859C) else Color(0xFF7A8794)        // light: soft grey
@@ -399,7 +410,6 @@ fun WeeklySleepChart(records: List<SleepRecord>, isDarkMode: Boolean) {
                 }
             }
         }
-
     }
 }
 
