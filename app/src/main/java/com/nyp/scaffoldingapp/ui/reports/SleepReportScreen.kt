@@ -193,7 +193,7 @@ fun SleepReportScreen(
                 ) {
                     Text("Snoring", color = labelColor)
                     Text(
-                        dailySleepRecord?.let {"${it.sleepDuration.inWholeHours}h ${it.sleepDuration.inWholeMinutes % 60}m"}
+                        dailySleepRecord?.let {"${it.snoringDuration.inWholeHours}h ${it.snoringDuration.inWholeMinutes % 60}m"}
                             ?: "No record"
                         , color = textColor
                     )

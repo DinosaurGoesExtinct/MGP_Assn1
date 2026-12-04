@@ -1,5 +1,6 @@
 package com.nyp.scaffoldingapp.ui.journal
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -41,6 +42,9 @@ fun DreamJournalScreen(
     val notes by viewModel.notes.collectAsState()
 
     var isWriting by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = isWriting) {
+        isWriting = false
+    }
     var newNote by rememberSaveable { mutableStateOf("") }
 
 
