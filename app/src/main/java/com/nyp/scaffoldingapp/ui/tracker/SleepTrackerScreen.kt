@@ -21,8 +21,16 @@ private const val SLEEP_GOAL_SECONDS = 8 * 60 * 60
 
 @Composable
 fun SleepTrackerScreen(
+    isDarkMode: Boolean,
     viewModel: SleepTrackerViewModel = viewModel()
 ) {
+    val backgroundTop = if (isDarkMode) Color(0xFF191927) else Color(0xFFFFFFFF)     // light: white
+    val backgroundBottom = if (isDarkMode) Color(0xFF090910) else Color(0xFFE3F2FD)  // light: pale blue
+    val cardColor = if (isDarkMode) Color(0xFF201E28) else Color(0xFFE0F2E9)         // light: pale green
+    val greenColor = if (isDarkMode) Color(0xFF65D6A0) else Color(0xFF2E9E6B)        // light: deeper green, readable on white
+    val blueColor = if (isDarkMode) Color(0xFF6599FF) else Color(0xFF4A80F0)         // light: deeper blue
+    val textColor = if (isDarkMode) Color(0xFFC5C5D8) else Color(0xFF1F2A37)         // light: dark navy text
+    val buttonTextColor = if (isDarkMode) Color(0xFF090910) else Color(0xFFFFFFFF)   // light: white text on buttons
     var elapsedSeconds by remember { mutableLongStateOf(0L) }
 
     LaunchedEffect(Unit) {
@@ -42,20 +50,20 @@ fun SleepTrackerScreen(
     Column(
         modifier = Modifier.fillMaxSize()
             .background(
-            Brush.verticalGradient(
-                colors = listOf(
-                    Color(0xFF191927),
-                    Color(0xFF090910)
+                Brush.verticalGradient(
+                    colors = listOf(
+                        backgroundTop,
+                        backgroundBottom
+                    )
                 )
-            )
-        ).verticalScroll(rememberScrollState()).padding(24.dp),
+            ).verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Text(
             "Sleep Tracker",
             style = MaterialTheme.typography.headlineLarge,
-            color = Color(0xFF65D6A0)
+            color = greenColor
         )
 
         Spacer(modifier = Modifier.height(32.dp))
@@ -65,8 +73,8 @@ fun SleepTrackerScreen(
             CircularProgressIndicator(
                 progress = { progress },
                 modifier = Modifier.size(280.dp),
-                color = Color(0xFF6599FF),          //the blue that fills in
-                trackColor = Color(0xFF201E28),     //the dark ring underneath
+                color = blueColor,          //the blue that fills in
+                trackColor = cardColor,     //the dark ring underneath
                 strokeWidth = 14.dp
             )
             //now sits inside the circle
@@ -75,7 +83,7 @@ fun SleepTrackerScreen(
                         "${minutes.toString().padStart(2, '0')}:" +
                         seconds.toString().padStart(2, '0'),
                 style = MaterialTheme.typography.displayLarge,
-                color = Color(0xFFC5C5D8)
+                color = textColor
             )
         }
 
@@ -86,8 +94,8 @@ fun SleepTrackerScreen(
         ) {
             Button(onClick = { viewModel.start() },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF65D6A0),
-                    contentColor = Color(0xFF090910)
+                    containerColor = greenColor,
+                    contentColor = buttonTextColor
                 )
             ) {
                 Text("Start")
@@ -95,8 +103,8 @@ fun SleepTrackerScreen(
 
             Button(onClick = { viewModel.pause() },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF6599FF),
-                    contentColor = Color(0xFF090910)
+                    containerColor = blueColor,
+                    contentColor = buttonTextColor
                 )
             ) {
                 Text("Stop")
@@ -104,8 +112,8 @@ fun SleepTrackerScreen(
 
             Button(onClick = { viewModel.saveSleepDuration() },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF6599FF),
-                    contentColor = Color(0xFF090910)
+                    containerColor = blueColor,
+                    contentColor = buttonTextColor
                 )
             ) {
                 Text("Save")
@@ -115,7 +123,7 @@ fun SleepTrackerScreen(
                 viewModel.reset()
                 elapsedSeconds = 0L
             },
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC5C5D8))
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = textColor)
             ) {
                 Text("Reset")
             }
@@ -125,8 +133,8 @@ fun SleepTrackerScreen(
 
         //Speed button
         OutlinedButton(onClick = { viewModel.toggleSpeed() },
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC5C5D8))
-            ) {
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = textColor)
+        ) {
             Text(if (viewModel.speed == 1) "Speed up (600x)" else "Normal speed")
         }
 
@@ -135,15 +143,15 @@ fun SleepTrackerScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Card(modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF201E28))
+                colors = CardDefaults.cardColors(containerColor = cardColor)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Sleep Analysis", style = MaterialTheme.typography.titleLarge, color = Color(0xFF65D6A0))
-                    Text("Snored for: 45 min", color = Color(0xFFC5C5D8))
-                    Text("Tossed and turned: 20 min", color = Color(0xFFC5C5D8))
-                    Text("Woke up at: 7:30 AM", color = Color(0xFFC5C5D8))
-                    Text("Time until REM: 90 min", color = Color(0xFFC5C5D8))
-                    Text("Dreamt about: Björk", color = Color(0xFFC5C5D8))
+                    Text("Sleep Analysis", style = MaterialTheme.typography.titleLarge, color = greenColor)
+                    Text("Snored for: 45 min", color = textColor)
+                    Text("Tossed and turned: 20 min", color = textColor)
+                    Text("Woke up at: 7:30 AM", color = textColor)
+                    Text("Time until REM: 90 min", color = textColor)
+                    Text("Dreamt about: Björk", color = textColor)
 
                 }
             }

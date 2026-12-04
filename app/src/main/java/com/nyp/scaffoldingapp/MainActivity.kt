@@ -87,7 +87,7 @@ class MainActivity : ComponentActivity() {
                 when (selectedTab) {
                     Tab.PAGE1 -> SleepReportScreen(dailySleepRecord = sleepTrackerViewModel.dailySleepRecord)
                     Tab.PAGE2 -> DreamJournalScreen()
-                    Tab.PAGE3 -> SleepTrackerScreen()
+                    Tab.PAGE3 -> SleepTrackerScreen(isDarkMode = isDarkMode)
                     Tab.PAGE4 -> SettingsScreen(
                         isDarkMode = isDarkMode,
                         onThemeChange = onThemeChange,

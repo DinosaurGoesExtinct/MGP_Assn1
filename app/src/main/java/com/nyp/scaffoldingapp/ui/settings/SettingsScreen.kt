@@ -23,7 +23,16 @@ fun SettingsScreen(
     onLanguageChange: (String) -> Unit,
 
 
-) {
+    ) {
+    val backgroundTop = if (isDarkMode) Color(0xFF191927) else Color(0xFFFFFFFF)     // light: white
+    val backgroundBottom = if (isDarkMode) Color(0xFF090910) else Color(0xFFE3F2FD)  // light: pale blue
+    val cardColor = if (isDarkMode) Color(0xFF201E28) else Color(0xFFE0F2E9)         // light: pale green
+    val greenColor = if (isDarkMode) Color(0xFF65D6A0) else Color(0xFF2E9E6B)        // light: deeper green, readable on white
+    val blueColor = if (isDarkMode) Color(0xFF6599FF) else Color(0xFF4A80F0)         // light: deeper blue
+    val textColor = if (isDarkMode) Color(0xFFC5C5D8) else Color(0xFF1F2A37)         // light: dark navy text
+    val labelColor = if (isDarkMode) Color(0xFFA5A5BC) else Color(0xFF5C6B7A)        // light: grey-blue
+    val buttonTextColor = if (isDarkMode) Color(0xFF090910) else Color(0xFFFFFFFF)   // light: white
+
     var showLanguages by remember { mutableStateOf(false) }
     val languages = listOf("English", "中文", "Íslenska", "Norsk", "Gaeilge")
 
@@ -41,8 +50,8 @@ fun SettingsScreen(
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFF191927),
-                        Color(0xFF090910)
+                        backgroundTop,
+                        backgroundBottom
                     )
                 )
             )
@@ -53,34 +62,34 @@ fun SettingsScreen(
         Text(
             "Settings",
             style = MaterialTheme.typography.headlineLarge,
-            color = Color(0xFF65D6A0)
+            color = greenColor
         )
 
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("Dark Mode", color = Color(0xFFC5C5D8))
+            Text("Dark Mode", color = textColor)
 
             Switch(
                 checked = isDarkMode,
                 onCheckedChange = onThemeChange,
                 colors = SwitchDefaults.colors(
-                    checkedTrackColor = Color(0xFF65D6A0),
-                    checkedThumbColor = Color(0xFF090910)
+                    checkedTrackColor = greenColor,
+                    checkedThumbColor = buttonTextColor
                 )
             )
         }
         Row(modifier = Modifier.fillMaxWidth().clickable{showLanguages = !showLanguages},
             horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Change Language", color = Color(0xFFC5C5D8))
-            Text(changeLanguage, color = Color(0xFFA5A5BC))
+            Text("Change Language", color = textColor)
+            Text(changeLanguage, color = labelColor)
         }
         if (showLanguages) {
             languages.forEach { language ->
                 Text(
                     language,
-                    color = Color(0xFFC5C5D8),
+                    color = textColor,
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
@@ -91,7 +100,7 @@ fun SettingsScreen(
                 )
             }
         }
-        HorizontalDivider(color = Color(0xFF201E28))
+        HorizontalDivider(color = cardColor)
 
         //About, privacy and terms
         OutlinedButton(
@@ -100,7 +109,7 @@ fun SettingsScreen(
                 infoText = "Sleep Aid helps you track your sleep, record your dreams " +
                         "and see weekly sleep reports."
             },
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC5C5D8)),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = textColor),
             modifier = Modifier.fillMaxWidth()
         ) { Text("About") }
 
@@ -110,7 +119,7 @@ fun SettingsScreen(
                 infoText = "Your sleep data and dream journal stay on your device. " +
                         "We do not sell or share your personal information."
             },
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC5C5D8)),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = textColor),
             modifier = Modifier.fillMaxWidth()
         ) { Text("Privacy Policy") }
 
@@ -120,14 +129,14 @@ fun SettingsScreen(
                 infoText = "Sleep Aid is for general wellness only and is not a medical " +
                         "device. Speak to a doctor about any sleep problems."
             },
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC5C5D8)),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = textColor),
             modifier = Modifier.fillMaxWidth()
         ) { Text("Terms of Service") }
 
-        HorizontalDivider(color = Color(0xFF201E28))
+        HorizontalDivider(color = cardColor)
 
         //App rating
-        Text("Rate our app", style = MaterialTheme.typography.titleMedium, color = Color(0xFFC5C5D8))
+        Text("Rate our app", style = MaterialTheme.typography.titleMedium, color = textColor)
 
         Row {
             for (star in 1..5) {
@@ -152,7 +161,7 @@ fun SettingsScreen(
         ) { Text("Submit") }
 
         if (thanked) {
-            Text("Thank you for rating!", color = Color(0xFF6599FF))
+            Text("Thank you for rating!", color = blueColor)
         }
     }
 
@@ -163,13 +172,12 @@ fun SettingsScreen(
             title = { Text(infoTitle) },
             text = { Text(infoText) },
             confirmButton = {
-                TextButton(onClick = { infoTitle = "" }, colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFF65D6A0)))
+                TextButton(onClick = { infoTitle = "" }, colors = ButtonDefaults.textButtonColors(contentColor = greenColor))
                 { Text("Close") }
             },
-            containerColor = Color(0xFF201E28),
-            titleContentColor = Color(0xFF65D6A0),
-            textContentColor = Color(0xFFC5C5D8)
+            containerColor = cardColor,
+            titleContentColor = greenColor,
+            textContentColor = textColor
         )
     }
 }
-
