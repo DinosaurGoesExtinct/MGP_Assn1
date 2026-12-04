@@ -24,10 +24,10 @@ import com.nyp.scaffoldingapp.ui.tracker.SleepTrackerViewModel
  * and the navigation bar updates itself.
  */
 enum class Tab(val label: String, @DrawableRes val icon: Int) {
-    PAGE1("Page 1", R.drawable.ic_home),
-    PAGE2("Page 2", R.drawable.ic_email),
-    PAGE3("Page 3", R.drawable.ic_list),
-    PAGE4("Page 4", R.drawable.ic_star)
+    PAGE1("Reports", R.drawable.ic_chart),
+    PAGE2("Journal", R.drawable.ic_book),
+    PAGE3("Tracker", R.drawable.ic_moon),
+    PAGE4("Settings", R.drawable.ic_settings)
 }
 
 class MainActivity : ComponentActivity() {
